@@ -111,7 +111,30 @@ enum TextRecognizer {
         request.usesLanguageCorrection = false
         request.automaticallyDetectsLanguage = true
         request.minimumTextHeightFraction = 0
-        return try await request.perform(on: image).compactMap { item in
+        let lines = try await perform(request, on: image, frame)
+        guard lines.contains(where: { $0.text.contains(doubtfulPrice) }) else { return lines }
+
+        // The default model confuses ₹, ¥, · and sometimes $. The Hindi one tells them apart, so take
+        // its symbol when it agrees on everything else in the line.
+        request.automaticallyDetectsLanguage = false
+        request.recognitionLanguages = [Locale.Language(identifier: "hi-IN"), Locale.Language(identifier: "en-US")]
+        let second = try await perform(request, on: image, frame)
+        return lines.map { line in
+            guard line.text.contains(doubtfulPrice),
+                  let match = second.first(where: { covers($0.box, line.box) && skeleton($0.text) == skeleton(line.text) })
+            else { return line }
+            return TextLine(text: match.text, box: line.box)
+        }
+    }
+
+    private static var doubtfulPrice: Regex<Substring> { /[·•¥₹$]\s?\d/ }
+
+    private static func skeleton(_ text: String) -> String {
+        text.filter { !"·•¥₹$".contains($0) && !$0.isWhitespace }
+    }
+
+    private static func perform(_ request: RecognizeTextRequest, on image: CGImage, _ frame: CGRect) async throws -> [TextLine] {
+        try await request.perform(on: image).compactMap { item in
             guard let best = item.topCandidates(1).first, best.confidence >= 0.3 else { return nil }
             let text = best.string.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !text.isEmpty else { return nil }

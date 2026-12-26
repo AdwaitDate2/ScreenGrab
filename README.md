@@ -30,7 +30,7 @@ If ⌘⇧2 seems to do nothing, check that no other app uses the same shortcut.
 
 ## Known limits
 
-Code symbols are the weak spot: `->` often comes back as `>`, and a `}` alone on a line can be missed.
+Code symbols are the weak spot: `->` often comes back as `>`, and a `}` alone on a line can be missed. Look-alikes such as `O`/`0` and `I`/`l`/`1` can be swapped, and very small text (about 9 pt) on non-Retina displays is less reliable.
 
 ## Development
 
@@ -38,6 +38,7 @@ Code symbols are the weak spot: `->` often comes back as `>`, and a `}` alone on
 APP=build/ScreenGrab.app/Contents/MacOS/ScreenGrab
 $APP --ocr image.png                  # print the text in an image
 swift tools/accuracy.swift $APP       # accuracy on generated test screens
+swiftc -O tools/scenarios.swift -o build/scenarios && build/scenarios $APP   # languages, colors, tables, QR…
 /usr/bin/log show --last 5m --predicate 'subsystem == "local.screengrab.app"'
 ```
 
