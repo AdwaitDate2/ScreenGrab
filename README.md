@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="96" alt="ScreenGrab icon">
+
 # ScreenGrab
 
 A small Mac menu bar app that copies text from anywhere on your screen.
